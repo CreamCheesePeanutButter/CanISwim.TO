@@ -1,30 +1,198 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
 @import "tailwindcss";
 
-body {
-  font-family: sans-serif;
-  background-color: #f4f4f9;
-  color: #333333;
-  margin: 0;
+/* =========================================
+   1. DESIGN TOKENS
+========================================= */
+
+:root {
+  /* Colors */
+  --bg: #E8F4F2;
+  --bg-alt: #d7dfde;
+  --surface: #F4FAFA;
+  --surface-2: #FFFFFF;
+
+  --accent: #1A7A6E;
+  --accent-mid: #2A9D8F;
+  --accent-light: #5BBFB5;
+  --accent-ghost: rgba(26,122,110,0.08);
+  --accent-border: rgba(26,122,110,0.15);
+
+  --text-1: #0D1E1C;
+  --text-2: #3A5C58;
+  --text-3: #6B8C88;
+  --text-white: #FFFFFF;
+
+  --border: rgba(13,30,28,0.08);
+
+  /* Shadows */
+  --shadow-sm: 0 2px 12px rgba(13,30,28,0.06);
+  --shadow-md: 0 8px 32px rgba(13,30,28,0.10);
+  --shadow-lg: 0 24px 64px rgba(13,30,28,0.13);
+
+  /* Typography */
+  --font-primary: 'DM Sans', sans-serif;
+  --font-secondary: 'Inter', sans-serif;
+
+  /* Font sizes */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+
+  /* Font weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* Line heights */
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  /* Letter spacing */
+  --tracking-tight: -0.04em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+
+  /* Border radius */
+  --radius: 16px;
+  --radius-lg: 24px;
+
+  /* Animation */
+  --silk: cubic-bezier(0.16, 1, 0.3, 1);
+  --silk-dur: 0.8s;
 }
 
-h1 {
-  color: #0066cc;
-  text-align: center;
+/* =========================================
+   2. TAILWIND THEME
+========================================= */
+
+@theme {
+  /* Colors */
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+
+  --color-accent: var(--accent);
+  --color-accent-mid: var(--accent-mid);
+  --color-accent-light: var(--accent-light);
+  --color-accent-ghost: var(--accent-ghost);
+  --color-accent-border: var(--accent-border);
+
+  --color-text-primary: var(--text-1);
+  --color-text-secondary: var(--text-2);
+  --color-text-muted: var(--text-3);
+  --color-text-white: var(--text-white);
+
+  --color-border: var(--border);
+
+  /* Fonts */
+  --font-primary: var(--font-primary);
+  --font-secondary: var(--font-secondary);
+
+  /* Font sizes */
+  --text-xs: var(--text-xs);
+  --text-sm: var(--text-sm);
+  --text-base: var(--text-base);
+  --text-lg: var(--text-lg);
+  --text-xl: var(--text-xl);
+  --text-2xl: var(--text-2xl);
+  --text-3xl: var(--text-3xl);
+  --text-4xl: var(--text-4xl);
+  --text-5xl: var(--text-5xl);
+
+  /* Font weights */
+  --font-weight-regular: var(--weight-regular);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-semibold: var(--weight-semibold);
+  --font-weight-bold: var(--weight-bold);
+  --font-weight-extrabold: var(--weight-extrabold);
+
+  /* Line heights */
+  --leading-tight: var(--leading-tight);
+  --leading-normal: var(--leading-normal);
+  --leading-relaxed: var(--leading-relaxed);
+
+  /* Letter spacing */
+  --tracking-tight: var(--tracking-tight);
+  --tracking-normal: var(--tracking-normal);
+  --tracking-wide: var(--tracking-wide);
+
+  /* Shadows */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  /* Border radius */
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius-lg);
+}
+
+/* =========================================
+   3. GLOBAL STYLES
+========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font-primary);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================
+   4. DEFAULT ELEMENTS
+========================================= */
+
+h1, h2, h3, h4, h5, h6 {
+  /* color: var(--text-1); */
+  font-family: var(--font-primary);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
 }
 
 p {
-  font-size: 16px;
-  line-height: 1.5;
-  text-align: center;
+  /* color: var(--text-2); */
+  line-height: var(--leading-relaxed);
 }
-main {
-  width: 100%;
-  padding: 0;
+
+@layer base {
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
 }
-h2 {
-  font-size: 1rem; /* 16px (text-base) */
-  line-height: 1.5rem; /* text-base automatically includes a default line-height */
-  font-weight: 700; /* font-bold */
-  color: #111827; /* text-gray-900 (Tailwind v3+ default Hex value) */
-  line-height: 1; /* leading-none overrides the text-base line-height */
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background-color: var(--accent-light);
+  color: var(--text-1);
 }
