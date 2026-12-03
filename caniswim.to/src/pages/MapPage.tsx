@@ -1,7 +1,6 @@
-import pnutAvt from "../assets/dummy/pnutAvt.png";
 import SwimSafeMap from "../components/MapComponent";
 // import type { SwimSafeProperties } from "../types/SwimSafeProperties";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 //Import components
 import { FacilityCard } from "../components/FacilitiyCard";
@@ -13,6 +12,44 @@ export function MapPage() {
   const [selectedFacility, setSelectedFacility] = useState<LocationDTO | null>(
     null,
   );
+  const [facilityImage, setFacilityImage] = useState<string | null>(null);
+  useEffect(() => {
+    if (!selectedFacility?.name) {
+      setFacilityImage(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    const encodedName = encodeURIComponent(selectedFacility.name);
+
+    fetch(`http://localhost:3000/beaches/pic/${encodedName}`, {
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((data) => {
+        // Handle both single-object response (data.result.thumbnailUrl)
+        // and array response (data.result[0].thumbnailUrl)
+        const photo = Array.isArray(data?.result)
+          ? data.result[0]
+          : data?.result;
+
+        const url = photo?.thumbnailUrl || photo?.fullImageUrl || null;
+        setFacilityImage(url);
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") {
+          console.error("Error fetching facility image:", error);
+          setFacilityImage(null);
+        }
+      });
+
+    return () => controller.abort();
+  }, [selectedFacility]);
 
   return (
     <div className="flex gap-4 p-4 min-h-screen bg-gray-50 antialiased">
@@ -71,11 +108,17 @@ export function MapPage() {
               </span>
             </div>
             <div className="max-w-md mx-auto overflow-hidden rounded-xl shadow-md">
-              <img
-                className="w-full h-64 object-cover"
-                src={pnutAvt}
-                alt="Peanut Butter"
-              />
+              {facilityImage ? (
+                <img
+                  src={facilityImage}
+                  alt={selectedFacility.name}
+                  className="w-full h-48 object-cover"
+                />
+              ) : (
+                <div className="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-400">
+                  No image available
+                </div>
+              )}
             </div>
           </div>
         ) : (
