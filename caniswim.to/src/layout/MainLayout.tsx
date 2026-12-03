@@ -1,16 +1,29 @@
 import { Outlet } from "react-router-dom";
-import { NavBar } from "../components/NavBar.tsx";
+import { NavBar } from "../components/NavBar";
+import { Footer } from "../components/Footer";
+import { Header } from "../components/Header";
+
 
 export function MainLayout() {
+  const searchTerm = "";
+
   return (
-    <div className="flex flex-col min-h-screen width-full">
+    <div className="h-screen flex overflow-hidden">
+      {/* Sidebar - stays in place */}
       <NavBar />
-      <main className="grow p-4">
-        <Outlet />
-      </main>
-      <footer className="bg-gray-800 text-white p-4 text-center width-full">
-        &copy; {new Date().getFullYear()} CanISwim.TO. All rights reserved.
-      </footer>
+
+      {/* Main page - scrolls independently */}
+      <div className="flex-1 min-w-0 bg-bg overflow-y-auto">
+        {/* Header */}
+        <Header/>
+
+        {/* Page content */}
+        <main className="content">
+          <Outlet context={{ searchTerm }} />
+        </main>
+      <Footer/>
+        
+      </div>
     </div>
   );
 }
