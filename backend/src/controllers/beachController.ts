@@ -1,42 +1,94 @@
 import { Request, Response, NextFunction } from "express";
-import { getBeachesResource } from "../models/beachesModel.js";
-import type { BeachDTO } from "../DTOs/beachDTO.js";
-import { getSingleBeachListWithLastestInspection } from "../services/beachService.js";
+import { beachService } from "../services/beachService.ts";
+import {
+  getBeachPhotosByCategory,
+  getBeachesResource,
+} from "../models/beachesModel";
 
 export const listBeaches = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
+  const { id } = req.query;
+
   try {
-    // 1. Fetch raw records from the model
-    const beachResource = await getBeachesResource();
+    const beachesResource = await getBeachesResource();
 
-    // 2. Map raw records to plain objects matching the BeachDTO interface
-    const beachesDTO: BeachDTO[] = beachResource.map((resource) => ({
-      id: resource.id,
-      facilityName: resource.facilityName,
-      address: resource.address,
-      type: resource.type,
-      inspectionStatus: resource.inspectionStatus,
-      lastInspectionDate: resource.lastInspectionDate,
-      observation: resource.observation,
-      infCategory: resource.infCategory,
-      defectDescription: resource.defectDescription,
-      actionDescription: resource.actionDescription,
-      geometry: resource.geometry,
-    }));
+    if (id) {
+      const beachId = Number(id);
+      if (isNaN(beachId)) {
+        res.status(400).json({ message: "Invalid beach ID format" });
+        return;
+      }
 
-    // 3. Apply business logic via the service
-    const result = await getSingleBeachListWithLastestInspection();
+      const result = beachService.getBeachByIdWithLatestInspection(
+        beachesResource,
+        beachId,
+      );
 
-    // 4. Send formatted HTTP response
+      if (!result) {
+        res.status(404).json({ message: "Beach not found" });
+        return;
+      }
+
+      res.status(200).json(result);
+      return;
+    }
+
+    const result =
+      beachService.getSingleBeachListWithLastestInspection(beachesResource);
     res.status(200).json(result);
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Unknown error occurred";
     res.status(500).json({
       error: "Failed to fetch Toronto beach GeoJSON",
+      details: message,
+    });
+  }
+};
+
+export const listLocations = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const beachesResource = await getBeachesResource();
+    const result =
+      beachService.getLocationListWithLastestInspection(beachesResource);
+    res.status(200).json(result);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unknown error occurred";
+    res.status(500).json({
+      error: "Failed to fetch Toronto beach GeoJSON",
+      details: message,
+    });
+  }
+};
+
+export const getBeachPictureByName = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const { name } = req.params;
+
+  try {
+    // Added 'await' assuming getBeachPhotosByCategory is async
+    const photos = await getBeachPhotosByCategory(`Category:${name}`);
+
+    res.status(200).json({
+      message: `Fetching picture for beach: ${name}`,
+      result: photos,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unknown error occurred";
+    res.status(500).json({
+      error: `Failed to fetch picture for beach: ${name}`,
       details: message,
     });
   }
