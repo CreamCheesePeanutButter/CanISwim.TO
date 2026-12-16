@@ -4,29 +4,57 @@ import path from "node:path";
 
 export class AuthService {
   static async login(username: string, password: string) {
-    if (await UserModel.checkCredential(username, password)) {
-      const user = await UserModel.findByUsername(username);
+    console.log("[LOGIN] Step 1: Starting login");
+
+    let user;
+
+    try {
+      console.log("[LOGIN] Step 2: Looking up credentials");
+
+      const valid = await UserModel.checkCredential(username, password);
+
+      console.log("[LOGIN] Step 3: Credential result:", valid);
+
+      if (!valid) {
+        return null;
+      }
+
+      user = await UserModel.findByUsername(username);
+
+      console.log("[LOGIN] Step 4: User lookup:", !!user);
+
       if (!user) return null;
+
+      console.log("[LOGIN] Step 5: Loading avatar");
 
       try {
         user.avatar = await loadImageAsBase64(
           path.join(import.meta.dirname, `../assets/${user.id}.png`),
         );
-      } catch {
+      } catch (avatarError) {
+        console.error("[LOGIN] Specific avatar unavailable:", avatarError);
+
         user.avatar = await loadImageAsBase64(
           path.join(import.meta.dirname, "../assets/0.png"),
         );
       }
 
+      console.log("[LOGIN] Step 6: Generating tokens");
+
       const { password: _, ...safeUser } = user;
+
       const tokens = generateTokens({
         userId: user.id,
         username: user.username,
       });
 
+      console.log("[LOGIN] Step 7: Login successful");
+
       return { user: safeUser, ...tokens };
+    } catch (error) {
+      console.error("[LOGIN] FAILED:", error);
+      throw error;
     }
-    return null;
   }
 
   static async refresh(refreshToken: string) {
