@@ -9,9 +9,21 @@ import beachRoutes from "./routes/beachRoutes";
 import authRoutes from "./routes/authRoutes";
 
 const app = express();
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://caniswim-to-tv4x.onrender.com",
+];
+
 app.use(
   cors({
-    origin: process.env.PRODUCTION_FRONTEND_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS blocked: ${origin}`));
+      }
+    },
     credentials: true,
   }),
 );
