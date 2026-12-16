@@ -6,6 +6,7 @@ import pinoHttp from "pino-http";
 //Import routes
 import poolRoutes from "./routes/poolRoutes";
 import beachRoutes from "./routes/beachRoutes";
+import authRoutes from "./routes/authRoutes";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get("/health", (req: Request, res: Response) => {
 // app.use('/api/v1/users', userRoutes);
 app.use("/pools", poolRoutes);
 app.use("/beaches", beachRoutes);
+app.use("/auth", authRoutes);
 
 // 4. Centralized Error-Handling Middleware
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
