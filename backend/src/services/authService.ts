@@ -29,14 +29,21 @@ export class AuthService {
 
       try {
         user.avatar = await loadImageAsBase64(
-          path.join(import.meta.dirname, `../assets/${user.id}.png`),
+          path.join(import.meta.dirname, "../src/assets", `${user.id}.png`),
         );
-      } catch (avatarError) {
-        console.error("[LOGIN] Specific avatar unavailable:", avatarError);
+      } catch (error) {
+        console.warn(
+          `[AUTH] Avatar ${user.id}.png unavailable. Using default.`,
+        );
 
-        user.avatar = await loadImageAsBase64(
-          path.join(import.meta.dirname, "../assets/0.png"),
-        );
+        try {
+          user.avatar = await loadImageAsBase64(
+            path.join(import.meta.dirname, "../src/assets/0.png"),
+          );
+        } catch (fallbackError) {
+          console.error("[AUTH] Default avatar unavailable:", fallbackError);
+          user.avatar = undefined;
+        }
       }
 
       console.log("[LOGIN] Step 6: Generating tokens");
