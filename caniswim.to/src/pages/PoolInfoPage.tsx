@@ -92,12 +92,11 @@ function getInspectionStatusConfig(status?: string) {
 
 export function PoolInfoPage() {
   // Supports both /pools/:poolId and /pools/:id
-  const { poolId, id } = useParams<{
+  const { poolId } = useParams<{
     poolId?: string;
-    id?: string;
   }>();
 
-  const currentPoolId = poolId ?? id;
+  const currentPoolId = poolId;
 
   const [pool, setPool] = useState<PoolDTO | null>(null);
   const [loading, setLoading] = useState<boolean>(true);

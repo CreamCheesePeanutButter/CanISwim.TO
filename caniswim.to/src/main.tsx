@@ -44,7 +44,7 @@ const router = createBrowserRouter([
             element: <BeachInfoPage />,
           },
           {
-            path: "pool/:id", // URL: /location/pool/123
+            path: "pool/:poolId", // URL: /location/pool/123
             element: <PoolInfoPage />,
           },
         ],
