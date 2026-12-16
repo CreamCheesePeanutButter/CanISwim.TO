@@ -1,13 +1,20 @@
-import SwimSafeMap from "../components/MapComponent";
-// import type { SwimSafeProperties } from "../types/SwimSafeProperties";
 import { useState, useEffect } from "react";
-
-//Import components
+import axios from "axios";
+import axiosClient from "../api/axiosClient";
+import SwimSafeMap from "../components/MapComponent";
 import { FacilityCard } from "../components/FacilitiyCard";
 import ShorelineMapHeader from "../components/MapHeader";
 import type { LocationDTO } from "../DTOs/LocationDTO";
 
-// Layout Integration Wrapper
+interface FacilityPhoto {
+  thumbnailUrl?: string;
+  fullImageUrl?: string;
+}
+
+interface FacilityImageResponse {
+  result?: FacilityPhoto | FacilityPhoto[];
+}
+
 export function MapPage() {
   const [selectedFacility, setSelectedFacility] = useState<LocationDTO | null>(
     null,
@@ -25,18 +32,12 @@ export function MapPage() {
     const controller = new AbortController();
     const encodedName = encodeURIComponent(selectedFacility.name);
 
-    fetch(`http://localhost:3000/beaches/pic/${encodedName}`, {
-      signal: controller.signal,
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP error ${response.status}`);
-        }
-        return response.json();
+    axiosClient
+      .get<FacilityImageResponse>(`/beaches/pic/${encodedName}`, {
+        signal: controller.signal,
       })
-      .then((data) => {
-        // Handle both single-object response (data.result.thumbnailUrl)
-        // and array response (data.result[0].thumbnailUrl)
+      .then((response) => {
+        const data = response.data;
         const photo = Array.isArray(data?.result)
           ? data.result[0]
           : data?.result;
@@ -45,7 +46,7 @@ export function MapPage() {
         setFacilityImage({ facilityName: selectedFacility.name, url });
       })
       .catch((error) => {
-        if (error.name !== "AbortError") {
+        if (!axios.isCancel(error)) {
           console.error("Error fetching facility image:", error);
           setFacilityImage(null);
         }
