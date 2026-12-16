@@ -30,8 +30,8 @@ app.use(
 );
 
 // 1. Security & Observability Middlewares
-app.use(helmet());
-app.use(pinoHttp());
+// app.use(helmet());
+// app.use(pinoHttp());
 app.use(express.json({ limit: "10kb" })); // Prevent payload bloat attacks
 
 // 2. Health Check Endpoint (Used by AWS, Docker, Kubernetes)
