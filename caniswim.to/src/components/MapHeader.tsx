@@ -200,12 +200,23 @@ export default function ShorelineMapHeader({
   };
 
   const handleInfoClick = () => {
-    if (id === undefined) return;
+    console.log("Info panel clicked");
+    console.log("Location ID:", id);
+    console.log("Location type:", locationType);
 
-    if (locationType === "Beach") {
+    if (id === undefined || id === null) {
+      console.error("Location ID is missing");
+      return;
+    }
+
+    const normalizedType = locationType.trim().toLowerCase();
+
+    if (normalizedType.includes("beach")) {
       navigate(`/location/beach/${id}`);
-    } else if (locationType === "Pool") {
+    } else if (normalizedType.includes("pool")) {
       navigate(`/location/pool/${id}`);
+    } else {
+      console.error("Unknown location type:", locationType);
     }
   };
 
@@ -219,7 +230,7 @@ export default function ShorelineMapHeader({
             </h1>
 
             <p className="text-xs text-slate-500">
-              Explore beaches along Lake Ontario
+              Explore beaches and pools across the region
             </p>
           </div>
 
@@ -252,25 +263,18 @@ export default function ShorelineMapHeader({
             locationInfo={locationInfo}
           />
 
-          <div
+          <button
+            type="button"
             onClick={handleInfoClick}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                handleInfoClick();
-              }
-            }}
-            className="cursor-pointer"
+            className="flex min-w-0 w-full cursor-pointer rounded-xl text-left transition hover:opacity-75 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
           >
             <MarkerCard
               title="Info panel"
-              description="Summary"
+              description="View location summary"
               type="info"
               locationInfo={locationInfo}
             />
-          </div>
+          </button>
         </div>
       </div>
     </section>
