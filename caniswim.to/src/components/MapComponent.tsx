@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import L, { Layer } from "leaflet";
 import type { Feature, FeatureCollection, Geometry, Point } from "geojson";
 import "leaflet/dist/leaflet.css";
 import type { LatLngExpression } from "leaflet";
 import { MapContainer, TileLayer, GeoJSON } from "react-leaflet";
+import axiosClient from "../api/axiosClient";
 import type { SwimSafeProperties } from "../types/SwimSafeProperties";
 import type { LocationDTO } from "../DTOs/LocationDTO";
 
@@ -37,8 +39,6 @@ function createPinIcon(color: string, label: string) {
         ">${label}</span>
       </div>
     `,
-    // iconSize:10,
-    // iconAnchor:,
     popupAnchor: [0, -30],
   });
 }
@@ -73,33 +73,25 @@ export default function SwimSafeMap({ onSelectFeature }: SwimSafeMapProps) {
         setError(null);
 
         const [beachesRes, poolsRes] = await Promise.all([
-          fetch("http://localhost:3000/beaches/locations", {
+          axiosClient.get<LocationDTO[]>("/beaches/locations", {
             signal: controller.signal,
           }),
-          fetch("http://localhost:3000/pools/locations", {
+          axiosClient.get<LocationDTO[]>("/pools/locations", {
             signal: controller.signal,
           }),
         ]);
 
-        if (!beachesRes.ok) {
-          throw new Error(
-            `Beaches error: ${beachesRes.status} ${beachesRes.statusText}`,
-          );
-        }
-        if (!poolsRes.ok) {
-          throw new Error(
-            `Pools error: ${poolsRes.status} ${poolsRes.statusText}`,
-          );
-        }
-
-        const [beachesData, poolsData]: [LocationDTO[], LocationDTO[]] =
-          await Promise.all([beachesRes.json(), poolsRes.json()]);
-
-        setBeaches(beachesData);
-        setPools(poolsData);
+        setBeaches(beachesRes.data);
+        setPools(poolsRes.data);
       } catch (err) {
-        if (err instanceof Error && err.name !== "AbortError") {
+        if (axios.isCancel(err)) return;
+
+        if (axios.isAxiosError(err)) {
+          setError(err.response?.data?.message || err.message);
+        } else if (err instanceof Error) {
           setError(err.message);
+        } else {
+          setError("An unexpected error occurred.");
         }
       } finally {
         setLoading(false);
