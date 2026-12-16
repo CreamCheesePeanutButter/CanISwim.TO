@@ -56,6 +56,24 @@ app.get("/health/database", async (req, res) => {
     });
   }
 });
+app.get("/health/database/users", async (req, res) => {
+  try {
+    const result = await sqldb.query("SELECT id, username FROM users LIMIT 5");
+
+    res.json({
+      status: "success",
+      users: result.rows,
+    });
+  } catch (error: any) {
+    console.error("USERS QUERY FAILED:", error);
+
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+      code: error.code,
+    });
+  }
+});
 // 3. API Routes
 // app.use('/api/v1/users', userRoutes);
 app.use("/pools", poolRoutes);
