@@ -53,3 +53,12 @@ You can also access the app through the link
 | `react-router-dom` | Handles client-side navigation and routing between pages. |
 | `tailwindcss` | Provides utility-first CSS classes for styling and responsive layouts. |
 | `@tailwindcss/vite` | Integrates Tailwind CSS with the Vite development and build process. |
+
+# Database and Hosting Service 
+### Database
+- Turso - SQLite
+
+### Hosting Service
+- Render
+  +  Backend - Web host service
+  +  Frontend - Backend - Web host service
