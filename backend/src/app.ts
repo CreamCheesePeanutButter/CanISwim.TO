@@ -31,7 +31,22 @@ app.use(
 );
 
 app.use(helmet());
-app.use(pinoHttp());
+// app.use(pinoHttp());
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  console.error("========== BACKEND ERROR ==========");
+  console.error("URL:", req.method, req.originalUrl);
+  console.error("ERROR:", err);
+  console.error("===================================");
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  res.status(err.statusCode || 500).json({
+    status: "error",
+    message: "Internal Server Error",
+  });
+});
 app.use(express.json({ limit: "10kb" }));
 
 // 2. Health checks
