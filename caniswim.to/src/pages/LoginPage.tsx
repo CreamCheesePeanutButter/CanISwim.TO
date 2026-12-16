@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import axiosClient from "../api/axiosClient";
 import "./auth.css";
 
-const BACKEND_API =
-  import.meta.env.VITE_BACKEND_API_URL || "http://localhost:8000/api";
+interface LoginResponse {
+  user: { id: number; username: string; avatar?: string };
+  accessToken: string;
+}
 
 interface LoginPageProps {
-  onSuccess?: (data: {
-    user: { id: number; username: string; avatar?: string };
-    accessToken: string;
-  }) => void;
+  onSuccess?: (data: LoginResponse) => void;
   onSwitchToSignup?: () => void;
 }
 
@@ -32,24 +33,24 @@ export function LoginPage({ onSuccess, onSwitchToSignup }: LoginPageProps) {
 
     setLoading(true);
     try {
-      const res = await fetch(BACKEND_API + "/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ username: username.trim(), password }),
+      // Typing .post<LoginResponse> gives full autocomplete on res.data
+      const res = await axiosClient.post<LoginResponse>("/auth/login", {
+        username: username.trim(),
+        password,
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Invalid credentials");
-      }
+      const data = res.data;
 
       localStorage.setItem("accessToken", data.accessToken);
       localStorage.setItem("user", JSON.stringify(data.user));
       onSuccess?.(data);
       navigate("/");
     } catch (err) {
-      setError((err as Error).message);
+      if (axios.isAxiosError(err)) {
+        setError(err.response?.data?.message || "Invalid credentials");
+      } else {
+        setError("An unexpected error occurred.");
+      }
     } finally {
       setLoading(false);
     }

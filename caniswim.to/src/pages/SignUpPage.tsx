@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import axiosClient from "../api/axiosClient";
 import "./auth.css";
 
-const BACKEND_API =
-  import.meta.env.VITE_BACKEND_API_URL || "http://localhost:8000/api";
+interface AuthResponse {
+  user: { id: number; username: string; avatar?: string };
+  accessToken: string;
+}
 
 interface SignUpPageProps {
-  onSuccess?: (data: {
-    user: { id: number; username: string; avatar?: string };
-    accessToken: string;
-  }) => void;
+  onSuccess?: (data: AuthResponse) => void;
   onSwitchToLogin?: () => void;
 }
 
@@ -43,17 +44,12 @@ export function SignUpPage({ onSuccess, onSwitchToLogin }: SignUpPageProps) {
 
     setLoading(true);
     try {
-      const res = await fetch(BACKEND_API + "/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ username: username.trim(), password }),
+      const res = await axiosClient.post<AuthResponse>("/auth/register", {
+        username: username.trim(),
+        password,
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Registration failed");
-      }
+      const data = res.data;
 
       localStorage.setItem("accessToken", data.accessToken);
       localStorage.setItem("user", JSON.stringify(data.user));
@@ -61,7 +57,11 @@ export function SignUpPage({ onSuccess, onSwitchToLogin }: SignUpPageProps) {
       // Redirect to home page after successful registration
       navigate("/");
     } catch (err) {
-      setError((err as Error).message);
+      if (axios.isAxiosError(err)) {
+        setError(err.response?.data?.message || "Registration failed");
+      } else {
+        setError("An unexpected error occurred.");
+      }
     } finally {
       setLoading(false);
     }
@@ -170,7 +170,7 @@ export function SignUpPage({ onSuccess, onSwitchToLogin }: SignUpPageProps) {
                 Sign in
               </button>
             ) : (
-              <a href="/login">Sign in</a>
+              <Link to="/login">Sign in</Link>
             )}
           </div>
         </section>
