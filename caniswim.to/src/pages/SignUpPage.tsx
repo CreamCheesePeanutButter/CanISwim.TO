@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import "./auth.css";
+
+const BACKEND_API =
+  import.meta.env.VITE_BACKEND_API_URL || "http://localhost:8000/api";
+
 interface SignUpPageProps {
   onSuccess?: (data: {
     user: { id: number; username: string; avatar?: string };
@@ -39,7 +43,7 @@ export function SignUpPage({ onSuccess, onSwitchToLogin }: SignUpPageProps) {
 
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/auth/register", {
+      const res = await fetch(BACKEND_API + "/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
