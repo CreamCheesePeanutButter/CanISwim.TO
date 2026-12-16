@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const API = "http://localhost:3000";
 const SAVED_KEY = "caniswim-saved-locations";
@@ -231,16 +232,29 @@ function PoolCard({
   pool,
   saved,
   onSave,
+  onClick,
 }: {
   pool: Pool;
   saved: boolean;
   onSave: () => void;
+  onClick: () => void;
 }) {
   const passed = pool.insStatus?.toLowerCase() === "pass";
   const failed = pool.insStatus?.toLowerCase() === "fail";
 
   return (
-    <article className="swim-card">
+    <article
+      className="swim-card"
+      onClick={onClick}
+      role="link"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+    >
       <div className="swim-card__image pool-image">
         <div className="pool-image__decoration">
           <span>〰</span>
@@ -253,7 +267,9 @@ function PoolCard({
           Swimming facility
         </span>
 
-        <SaveButton saved={saved} onClick={onSave} />
+        <div onClick={(event) => event.stopPropagation()}>
+          <SaveButton saved={saved} onClick={onSave} />
+        </div>
 
         <span className="pool-image__icon">🏊</span>
       </div>
@@ -343,6 +359,7 @@ function CategoryColumn({
 }
 
 export function MainPage() {
+  const navigate = useNavigate();
   const [beaches, setBeaches] = useState<Beach[]>([]);
   const [pools, setPools] = useState<Pool[]>([]);
 
@@ -485,6 +502,7 @@ export function MainPage() {
       pool={item.data}
       saved={savedIds.includes(item.id)}
       onSave={() => toggleSave(item.id)}
+      onClick={() => navigate(`/location/${item.data.type}/${item.data._id}`)}
     />
   );
 
@@ -704,11 +722,6 @@ export function MainPage() {
           )}
         </>
       )}
-
-      <div className="directory-bottom">
-        <span>CANISWIM.TO</span>
-        <span>Explore Toronto. Swim responsibly.</span>
-      </div>
     </main>
   );
 }

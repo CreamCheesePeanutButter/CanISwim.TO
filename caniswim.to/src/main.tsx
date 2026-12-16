@@ -9,6 +9,8 @@ import { MainPage } from "./pages/MainPage.tsx";
 import { BeachInfoPage } from "./pages/BeachInfoPage.tsx";
 import { PoolInfoPage } from "./pages/PoolInfoPage.tsx";
 import { LocationInfoLayout } from "./layout/LocationInfoLayout.tsx";
+import { LoginPage } from "./pages/LoginPage.tsx";
+import { SignUpPage } from "./pages/SignUpPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -23,6 +25,15 @@ const router = createBrowserRouter([
       {
         path: "map",
         element: <MapPage />,
+      },
+      {
+        path: "login",
+        element: <LoginPage />,
+      },
+
+      {
+        path: "signup",
+        element: <SignUpPage />,
       },
       {
         path: "location",
