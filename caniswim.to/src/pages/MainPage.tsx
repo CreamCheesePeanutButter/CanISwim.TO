@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-const API = "http://localhost:3000";
 const SAVED_KEY = "caniswim-saved-locations";
+
+console.log("BACKEND_API_URL:", import.meta.env.BACKEND_API_URL);
+const BACKEND_API =
+  import.meta.env.VITE_BACKEND_API_URL || "http://localhost:8000/api";
 
 interface Beach {
   _id: number;
@@ -81,7 +83,7 @@ function useBeachImages(beaches: Beach[]) {
             const imageName = getBeachImageName(beach.beachName);
 
             const response = await fetch(
-              `${API}/beaches/pic/${encodeURIComponent(imageName)}`,
+              `${BACKEND_API}/beaches/pic/${encodeURIComponent(imageName)}`,
             );
 
             if (!response.ok) return null;
@@ -385,8 +387,8 @@ export function MainPage() {
         setError("");
 
         const [beachResponse, poolResponse] = await Promise.all([
-          fetch(`${API}/beaches`, { signal: controller.signal }),
-          fetch(`${API}/pools`, { signal: controller.signal }),
+          fetch(`${BACKEND_API}/beaches`, { signal: controller.signal }),
+          fetch(`${BACKEND_API}/pools`, { signal: controller.signal }),
         ]);
 
         if (!beachResponse.ok || !poolResponse.ok) {
