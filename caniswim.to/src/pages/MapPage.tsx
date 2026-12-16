@@ -12,10 +12,13 @@ export function MapPage() {
   const [selectedFacility, setSelectedFacility] = useState<LocationDTO | null>(
     null,
   );
-  const [facilityImage, setFacilityImage] = useState<string | null>(null);
+  const [facilityImage, setFacilityImage] = useState<{
+    facilityName: string;
+    url: string | null;
+  } | null>(null);
+
   useEffect(() => {
     if (!selectedFacility?.name) {
-      setFacilityImage(null);
       return;
     }
 
@@ -39,7 +42,7 @@ export function MapPage() {
           : data?.result;
 
         const url = photo?.thumbnailUrl || photo?.fullImageUrl || null;
-        setFacilityImage(url);
+        setFacilityImage({ facilityName: selectedFacility.name, url });
       })
       .catch((error) => {
         if (error.name !== "AbortError") {
@@ -108,9 +111,10 @@ export function MapPage() {
               </span>
             </div>
             <div className="max-w-md mx-auto overflow-hidden rounded-xl shadow-md">
-              {facilityImage ? (
+              {facilityImage?.facilityName === selectedFacility.name &&
+              facilityImage.url ? (
                 <img
-                  src={facilityImage}
+                  src={facilityImage.url}
                   alt={selectedFacility.name}
                   className="w-full h-48 object-cover"
                 />
