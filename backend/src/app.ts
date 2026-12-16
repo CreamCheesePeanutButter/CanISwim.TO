@@ -7,6 +7,7 @@ import pinoHttp from "pino-http";
 import poolRoutes from "./routes/poolRoutes";
 import beachRoutes from "./routes/beachRoutes";
 import authRoutes from "./routes/authRoutes";
+import { sqldb } from "./utils/sqldb";
 
 const app = express();
 
@@ -37,7 +38,24 @@ app.use(express.json({ limit: "10kb" })); // Prevent payload bloat attacks
 app.get("/health", (req: Request, res: Response) => {
   res.status(200).json({ status: "ok", uptime: process.uptime() });
 });
+app.get("/health/database", async (req, res) => {
+  try {
+    const result = await sqldb.query("SELECT 1 AS test");
 
+    res.status(200).json({
+      status: "connected",
+      result: result.rows,
+    });
+  } catch (error: any) {
+    console.error("TURSO CONNECTION TEST FAILED:", error);
+
+    res.status(500).json({
+      status: "database_error",
+      message: error.message,
+      code: error.code,
+    });
+  }
+});
 // 3. API Routes
 // app.use('/api/v1/users', userRoutes);
 app.use("/pools", poolRoutes);
