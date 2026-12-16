@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-const SAVED_KEY = "caniswim-saved-locations";
+import axiosClient from "../api/axiosClient";
 
-console.log("BACKEND_API_URL:", import.meta.env.BACKEND_API_URL);
-const BACKEND_API =
-  import.meta.env.VITE_BACKEND_API_URL || "http://localhost:8000/api";
+const SAVED_KEY = "caniswim-saved-locations";
 
 interface Beach {
   _id: number;
@@ -82,15 +80,11 @@ function useBeachImages(beaches: Beach[]) {
           try {
             const imageName = getBeachImageName(beach.beachName);
 
-            const response = await fetch(
-              `${BACKEND_API}/beaches/pic/${encodeURIComponent(imageName)}`,
+            const response = await axiosClient.get<{ result?: BeachImage[] }>(
+              `/beaches/pic/${encodeURIComponent(imageName)}`,
             );
 
-            if (!response.ok) return null;
-
-            const result = await response.json();
-
-            const image: BeachImage = result.result?.[0];
+            const image: BeachImage | undefined = response.data.result?.[0];
 
             return image?.thumbnailUrl
               ? ([beach._id, image.thumbnailUrl] as const)
@@ -387,18 +381,12 @@ export function MainPage() {
         setError("");
 
         const [beachResponse, poolResponse] = await Promise.all([
-          fetch(`${BACKEND_API}/beaches`, { signal: controller.signal }),
-          fetch(`${BACKEND_API}/pools`, { signal: controller.signal }),
+          axiosClient.get<Beach[]>("/beaches", { signal: controller.signal }),
+          axiosClient.get<Pool[]>("/pools", { signal: controller.signal }),
         ]);
 
-        if (!beachResponse.ok || !poolResponse.ok) {
-          throw new Error("Unable to load swimming locations.");
-        }
-
-        const [beachData, poolData] = await Promise.all([
-          beachResponse.json(),
-          poolResponse.json(),
-        ]);
+        const beachData = beachResponse.data;
+        const poolData = poolResponse.data;
 
         if (!Array.isArray(beachData) || !Array.isArray(poolData)) {
           throw new Error("Unexpected API response format.");
@@ -407,7 +395,8 @@ export function MainPage() {
         setBeaches(beachData);
         setPools(poolData);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        // Axios uses AbortController signals; ignore requests cancelled on unmount.
+        if (controller.signal.aborted) return;
 
         setError(
           err instanceof Error

@@ -25,4 +25,4 @@ dist-ssr
 
 atlas-credentials.env
 .env
-.env
+.env.*
